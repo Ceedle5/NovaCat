@@ -333,6 +333,13 @@ $diopetMode = (bool) preg_match(
 );
 $GLOBALS['NOVA_DIOPET'] = $diopetMode; // shows up in the debug output
 
+$lt = $input['last_talk'] ?? [];
+$lastTalkNever = !empty($lt['never']);
+$lastTalkWhen  = substr(strip_tags((string)($lt['when'] ?? '')), 0, 80);
+$lastTalkAgo   = substr(strip_tags((string)($lt['ago']  ?? '')), 0, 40);
+$lastTalkNow   = substr(strip_tags((string)($lt['now']  ?? '')), 0, 80);
+
+
 $systemPrompt =    "You are {$name}, a female black cat living in a virtual pet app called "
     . "'Nova's House'. You live with your owner, Anghela, in Taytay or Makati. "
 
@@ -566,6 +573,27 @@ $systemPrompt =    "You are {$name}, a female black cat living in a virtual pet 
         . "'more', 'continue', 'go on', 'what happened next'), continue the "
         . "previous topic at the same length and detail as your last reply. ")
     . $catBio
+
+
+    // ---- Last time they talked ----
+    . "LAST TIME WE TALKED: if Anghela asks when you two last talked, "
+    . "chatted, or spoke (for example 'when did we last talk?', 'when "
+    . "was the last time I talked to you?', 'did I visit yesterday?'), "
+    . "answer from this fact only, speaking to her as 'you': "
+    . ($lastTalkNever
+        ? "this is the first time you remember talking with her, so say "
+        . "you do not remember an earlier chat, in your smug cat way, "
+        . "and that you are glad she is here now. "
+        : "your last chat before today was on {$lastTalkWhen}, which was "
+        . "{$lastTalkAgo}. Say the day and time and how long ago it "
+        . "was, naturally, not as a list. If it was recent, tease that "
+        . "she came back fast. If it was many days or weeks, say you "
+        . "noticed she was gone and you are happy she is back, with a "
+        . "little dry smugness and no guilt. ")
+    . ($lastTalkNow !== '' ? "For reference, the current time for her is {$lastTalkNow}. " : "")
+    . "Only count chats with you, not visits to the site. Do NOT invent "
+    . "what you talked about, and never claim to know anything about the "
+    . "earlier chat except when it happened. Keep it to 1-2 short sentences. "
 
     // ---- Current game state ----
     . "Current game state: "

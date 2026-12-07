@@ -4471,7 +4471,7 @@
     <div class="chat-quick-row" id="chatQuickRow">
       <button class="chat-quick-btn" data-quick="How are you?">How are you?</button>
       <button class="chat-quick-btn" data-quick="Who is your Developer?">Who is your Developer?</button>
-        <button class="chat-quick-btn" data-quick="Who is Angela?">Who is Angela?</button>
+      <button class="chat-quick-btn" data-quick="Who is Angela?">Who is Angela?</button>
       <button class="chat-quick-btn" data-quick="Are you hungry?">Are you hungry?</button>
       <button class="chat-quick-btn" data-quick="Wanna play?">Wanna play?</button>
       <button class="chat-quick-btn" data-quick="I love you!">I love you!</button>
@@ -5338,10 +5338,54 @@
         }
       }
 
+      const LAST_TALK_KEY = 'novaLastTalk-v1';
+      let previousTalk = null; // when she last chatted on an EARLIER visit
+      try {
+        const v = Number(localStorage.getItem(LAST_TALK_KEY));
+        if (v > 0) previousTalk = v;
+      } catch (e) {}
+
+      function timeAgo(ms) {
+        const mins = Math.floor((Date.now() - ms) / 60000);
+        if (mins < 1) return 'just now';
+        if (mins < 60) return mins + (mins === 1 ? ' minute ago' : ' minutes ago');
+        const hrs = Math.floor(mins / 60);
+        if (hrs < 24) return hrs + (hrs === 1 ? ' hour ago' : ' hours ago');
+        const days = Math.floor(hrs / 24);
+        if (days < 14) return days + (days === 1 ? ' day ago' : ' days ago');
+        const weeks = Math.floor(days / 7);
+        if (days < 60) return weeks + ' weeks ago';
+        return Math.floor(days / 30) + ' months ago';
+      }
+
+      const TIME_FMT = {
+        weekday: 'long',
+        month: 'long',
+        day: 'numeric',
+        year: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit'
+      };
+
+      function lastTalkInfo() {
+        const now = new Date().toLocaleString('en-US', TIME_FMT);
+        if (!previousTalk) return {
+          never: true,
+          now
+        };
+        return {
+          never: false,
+          when: new Date(previousTalk).toLocaleString('en-US', TIME_FMT),
+          ago: timeAgo(previousTalk),
+          now
+        };
+      }
+
       async function getCatReply(message) {
         if (state.sleeping) return pick(['Zzz... five more minutes...', '*rolls over, still asleep*']);
         const payload = {
           message,
+          last_talk: lastTalkInfo(),
           previous_interaction_id: lastInteractionId,
           state: {
             name: state.name,
@@ -5386,6 +5430,8 @@
         renderStats();
         const typingRow = addTyping();
         const reply = await getCatReply(text);
+        try { localStorage.setItem(LAST_TALK_KEY, String(Date.now())); } catch (e) {}
+        
         chatHistory.push({
           role: 'user',
           content: text
