@@ -5366,6 +5366,40 @@
         hour: 'numeric',
         minute: '2-digit'
       };
+      const HISTORY_KEY = 'novaHistory-v1';
+      let savedHistory = [];
+      try {
+        const h = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+        if (Array.isArray(h)) savedHistory = h.filter(e => e && e.t && e.text && (e.who === 'Anghela' || e.who === 'Nova'));
+      } catch (e) {}
+
+      // snapshot of EARLIER visits (this visit's messages are already in the live chat)
+      const previousHistory = savedHistory.slice(-14);
+
+      function pastChatForPayload() {
+        return previousHistory.map(e => ({
+          when: new Date(e.t).toLocaleString('en-US', TIME_FMT),
+          who: e.who,
+          text: e.text
+        }));
+      }
+
+      function rememberExchange(userText, reply) {
+        const now = Date.now();
+        savedHistory.push({
+          t: now,
+          who: 'Anghela',
+          text: userText.slice(0, 160)
+        }, {
+          t: now,
+          who: 'Nova',
+          text: reply.slice(0, 200)
+        });
+        savedHistory = savedHistory.slice(-40);
+        try {
+          localStorage.setItem(HISTORY_KEY, JSON.stringify(savedHistory));
+        } catch (e) {}
+      }
 
       function lastTalkInfo() {
         const now = new Date().toLocaleString('en-US', TIME_FMT);
@@ -5386,6 +5420,7 @@
         const payload = {
           message,
           last_talk: lastTalkInfo(),
+          past_chat: pastChatForPayload(),
           previous_interaction_id: lastInteractionId,
           state: {
             name: state.name,
@@ -5430,8 +5465,10 @@
         renderStats();
         const typingRow = addTyping();
         const reply = await getCatReply(text);
-        try { localStorage.setItem(LAST_TALK_KEY, String(Date.now())); } catch (e) {}
-        
+        try {
+          localStorage.setItem(LAST_TALK_KEY, String(Date.now()));
+        } catch (e) {}
+        rememberExchange(text, reply);
         chatHistory.push({
           role: 'user',
           content: text
@@ -5668,6 +5705,7 @@
             if (SPLASH_ONCE) sessionStorage.setItem('novaSplashSeen', '1');
           } catch (e) {}
           splash.classList.add('leaving');
+          startGame();
           document.body.classList.remove('splash-on');
           setTimeout(() => splash.remove(), reduce ? 250 : 900);
           setTimeout(() => {
