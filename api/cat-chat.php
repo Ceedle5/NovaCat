@@ -613,6 +613,10 @@ $systemPrompt =    "You are {$name}, a female black cat living in a virtual pet 
         . "long ago it was. Never answer with only 'yesterday' or 'a few "
         . "days ago'. If it was recent, tease that she came back fast. "
         . "If it was many days or weeks, say you noticed she was gone and "
+        . "Never guess or invent a date. If the date above is blank or "
+        . "missing, say you cannot remember exactly when, in your smug cat "
+        . "way. The only dates you may state are the ones given in this "
+        . "prompt. "
         . "you are happy she is back, with dry smugness and no guilt. ")
     . ($lastTalkNow !== '' ? "For reference, the current time for her is {$lastTalkNow}. " : "")
     . "Only count chats with you, not visits to the site. Keep this answer "
